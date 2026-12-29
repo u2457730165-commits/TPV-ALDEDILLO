@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TPV - Arreglos de Ropa</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f4f7f6; margin: 0; padding: 20px; color: #333; }
+        .container { max-width: 1000px; margin: auto; background: white; padding: 20px; border-radius: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        h1 { text-align: center; color: #2c3e50; margin-bottom: 20px; }
+        .tabs { display: flex; gap: 10px; margin-bottom: 20px; border-bottom: 2px solid #ddd; }
+        .tab-btn { padding: 12px 24px; cursor: pointer; background: none; border: none; font-size: 16px; font-weight: bold; color: #7f8c8d; border-bottom: 3px solid transparent; }
+        .tab-btn.active { color: #2980b9; border-bottom: 3px solid #2980b9; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        
+        /* Ventas */
+        .ventas-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .panel { background: #ecf0f1; padding: 15px; border-radius: 8px; }
+        .servicio-item, .carrito-item { background: white; padding: 10px; margin-bottom: 8px; border-radius: 5px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; box-shadow: 0 1px 2px rgba(0,0,0,0.05); }
+        .servicio-item:hover { background: #e0e6ed; }
+        .btn { padding: 10px 15px; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; font-size: 14px; }
+        .btn-primary { background: #27ae60; color: white; width: 100%; font-size: 18px; margin-top: 15px; }
+        .btn-primary:hover { background: #219653; }
+        .btn-danger { background: #e74c3c; color: white; padding: 5px 10px; font-size: 12px; }
+        .btn-edit { background: #f39c12; color: white; padding: 5px 10px; font-size: 12px; margin-right: 5px;}
+        .total-box { font-size: 24px; font-weight: bold; text-align: right; color: #2c3e50; margin: 15px 0; }
+        
+        /* Formularios */
+        input, select { padding: 10px; width: 100%; margin-bottom: 10px; border: 1px solid #ccc; border-radius: 5px; box-sizing: border-box; font-size: 16px;}
+        .form-row { display: flex; gap: 10px; }
+        
+        /* Reportes */
+        .reporte-card { background: #fff; padding: 20px; border-radius: 8px; margin-bottom: 15px; border-left: 5px solid #2980b9; box-shadow: 0 2px 4px rgba(0,0,0,0.05);}
+        .reporte-card h3 { margin: 0 0 10px 0; color: #2c3e50; }
+        .reporte-amount { font-size: 28px; font-weight: bold; color: #27ae60; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🧵 TPV - Arreglos de Ropa</h1>
+    
+    <div class="tabs">
+        <button class="tab-btn active" onclick="abrirTab(event, 'ventas')">💰 Nueva Venta</button>
+        <button class="tab-btn" onclick="abrirTab(event, 'servicios')">✂️ Editar Servicios</button>
+        <button class="tab-btn" onclick="abrirTab(event, 'reportes')">📊 Caja y Reportes</button>
+    </div>
+
+    <!-- TAB 1: VENTAS -->
+    <div id="ventas" class="tab-content active">
+        <div class="ventas-layout">
+            <div class="panel">
+                <h3>Servicios Disponibles</h3>
+                <div id="listaServiciosVenta"></div>
+            </div>
+            <div class="panel">
+                <h3>Ticket Actual</h3>
+                <div id="listaCarrito" style="min-height: 200px;"></div>
+                <div class="total-box">TOTAL: $<span id="totalVenta">0.00</span></div>
+                <button class="btn btn-primary" onclick="cobrar()">💵 COBRAR E IMPRIMIR TICKET</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB 2: SERVICIOS -->
+    <div id="servicios" class="tab-content">
+        <h3>Agregar o Editar Servicio</h3>
+        <div class="form-row">
+            <input type="text" id="nombreServicio" placeholder="Ej: Bastilla de pantalón">
+            <input type="number" id="precioServicio" placeholder="Precio" step="0.01">
+        </div>
+        <input type="hidden" id="editId">
+        <button class="btn btn-primary" style="background:#2980b9;" onclick="guardarServicio()">Guardar Servicio</button>
+        <hr style="margin: 20px 0;">
+        <h3>Lista de Servicios</h3>
+        <div id="listaServiciosAdmin"></div>
+    </div>
+
+    <!-- TAB 3: REPORTES -->
+    <div id="reportes" class="tab-content">
+        <h3>Resumen de Caja</h3>
+        <div class="reporte-card">
+            <h3>💵 Caja del Día (Hoy)</h3>
+            <p>Tickets emitidos: <span id="ticketsHoy">0</span></p>
+            <div class="reporte-amount">$<span id="totalHoy">0.00</span></div>
+        </div>
+        <div class="reporte-card">
+            <h3>📅 Total del Mes Actual</h3>
+            <p>Tickets emitidos: <span id="ticketsMes">0</span></p>
+            <div class="reporte-amount">$<span id="totalMes">0.00</span></div>
+        </div>
+        <div class="reporte-card">
+            <h3>📆 Total del Año Actual</h3>
+            <p>Tickets emitidos: <span id="ticketsAnio">0</span></p>
+            <div class="reporte-amount">$<span id="totalAnio">0.00</span></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // --- BASE DE DATOS LOCAL ---
+    let servicios = JSON.parse(localStorage.getItem('tpv_servicios')) || [
+        {id: 1, nombre: "Bastilla de pantalón", precio: 10.00},
+        {id: 2, nombre: "Cambio de cremallera", precio: 15.00},
+        {id: 3, nombre: "Ajuste de cintura", precio: 12.00},
+        {id: 4, nombre: "Dobladillo de falda", precio: 10.00},
+        {id: 5, nombre: "Zurcido básico", precio: 8.00}
+    ];
+    let ventas = JSON.parse(localStorage.getItem('tpv_ventas')) || [];
+    let carrito = [];
+
+    function guardar() {
+        localStorage.setItem('tpv_servicios', JSON.stringify(servicios));
+        localStorage.setItem('tpv_ventas', JSON.stringify(ventas));
+    }
+
+    // --- NAVEGACIÓN ---
+    function abrirTab(evt, tabName) {
+        document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.getElementById(tabName).classList.add('active');
+        evt.currentTarget.classList.add('active');
+        if(tabName === 'reportes') calcularReportes();
+    }
+
+    // --- GESTIÓN DE SERVICIOS ---
+    function renderServiciosVenta() {
+        let html = '';
+        servicios.forEach(s => {
+            html += `<div class="servicio-item" onclick="agregarCarrito(${s.id})">
+                <span><b>${s.nombre}</b></span>
+                <span>$${s.precio.toFixed(2)}</span>
+            </div>`;
+        });
+        document.getElementById('listaServiciosVenta').innerHTML = html || "<p>No hay servicios. Ve a 'Editar Servicios' para agregar.</p>";
+    }
+
+    function renderServiciosAdmin() {
+        let html = '';
+        servicios.forEach(s => {
+            html += `<div class="servicio-item">
+                <span><b>${s.nombre}</b> - $${s.precio.toFixed(2)}</span>
+                <span>
+                    <button class="btn btn-edit" onclick="editarServicio(${s.id})">✏️ Editar</button>
+                    <button class="btn btn-danger" onclick="eliminarServicio(${s.id})">🗑️ Borrar</button>
+                </span>
+            </div>`;
+        });
+        document.getElementById('listaServiciosAdmin').innerHTML = html;
+    }
+
+    function guardarServicio() {
+        let nombre = document.getElementById('nombreServicio').value.trim();
+        let precio = parseFloat(document.getElementById('precioServicio').value);
+        let editId = document.getElementById('editId').value;
+
+        if(!nombre || isNaN(precio)) { alert("Por favor, pon un nombre y un precio válido."); return; }
+
+        if(editId) {
+            let s = servicios.find(x => x.id == editId);
+            s.nombre = nombre; s.precio = precio;
+        } else {
+            servicios.push({id: Date.now(), nombre: nombre, precio: precio});
+        }
+        
+        document.getElementById('nombreServicio').value = '';
+        document.getElementById('precioServicio').value = '';
+        document.getElementById('editId').value = '';
+        guardar();
+        renderServiciosAdmin();
+        renderServiciosVenta();
+    }
+
+    function editarServicio(id) {
+        let s = servicios.find(x => x.id == id);
+        document.getElementById('nombreServicio').value = s.nombre;
+        document.getElementById('precioServicio').value = s.precio;
+        document.getElementById('editId').value = s.id;
+    }
+
+    function eliminarServicio(id) {
+        if(confirm("¿Seguro que quieres borrar este servicio?")) {
+            servicios = servicios.filter(x => x.id != id);
+            guardar();
+            renderServiciosAdmin();
+            renderServiciosVenta();
+        }
+    }
+
+    // --- CARRITO Y VENTAS ---
+    function agregarCarrito(id) {
+        let s = servicios.find(x => x.id == id);
+        carrito.push({nombre: s.nombre, precio: s.precio});
+        renderCarrito();
+    }
+
+    function quitarDelCarrito(index) {
+        carrito.splice(index, 1);
+        renderCarrito();
+    }
+
+    function renderCarrito() {
+        let html = '';
+        let total = 0;
+        carrito.forEach((item, index) => {
+            html += `<div class="carrito-item">
+                <span>${item.nombre}</span>
+                <span>$${item.precio.toFixed(2)} <button class="btn btn-danger" onclick="quitarDelCarrito(${index})">X</button></span>
+            </div>`;
+            total += item.precio;
+        });
+        document.getElementById('listaCarrito').innerHTML = html || "<p style='text-align:center; color:#7f8c8d;'>Toca un servicio para agregarlo</p>";
+        document.getElementById('totalVenta').innerText = total.toFixed(2);
+    }
+
+    function cobrar() {
+        if(carrito.length === 0) { alert("El ticket está vacío."); return; }
+        
+        let total = carrito.reduce((sum, item) => sum + item.precio, 0);
+        let fecha = new Date();
+        let venta = {
+            id: ventas.length + 1,
+            fecha: fecha.toISOString(),
+            total: total,
+            items: [...carrito]
+        };
+        
+        ventas.push(venta);
+        guardar();
+        imprimirTicket(venta, fecha);
+        
+        carrito = [];
+        renderCarrito();
+        alert("¡Venta registrada con éxito!");
+    }
+
+    function imprimirTicket(venta, fechaObj) {
+        let fechaStr = fechaObj.toLocaleDateString() + " " + fechaObj.toLocaleTimeString();
+        let ventana = window.open("", "Ticket", "width=320,height=600");
+        let html = `<html><head><title>Ticket</title>
+        <style>
+            body { font-family: 'Courier New', monospace; width: 280px; margin: auto; font-size: 14px; }
+            h3 { text-align: center; margin: 5px 0; }
+            .line { border-bottom: 1px dashed #000; margin: 10px 0; }
+            .item { display: flex; justify-content: space-between; margin: 4px 0; }
+            .total { font-size: 18px; font-weight: bold; text-align: right; }
+            .footer { text-align: center; margin-top: 15px; font-size: 12px; }
+        </style></head><body>`;
+        
+        html += `<h3>ARREGLOS DE ROPA</h3>`;
+        html += `<p style="text-align:center;">Ticket #: ${venta.id}<br>${fechaStr}</p>`;
+        html += `<div class="line"></div>`;
+        
+        venta.items.forEach(item => {
+            html += `<div class="item"><span>${item.nombre}</span><span>$${item.precio.toFixed(2)}</span></div>`;
+        });
+        
+        html += `<div class="line"></div>`;
+        html += `<div class="total">TOTAL: $${venta.total.toFixed(2)}</div>`;
+        html += `<div class="line"></div>`;
+        html += `<p class="footer">¡Gracias por su visita!<br>Vuelva pronto</p>`;
+        html += `</body></html>`;
+        
+        ventana.document.write(html);
+        ventana.document.close();
+        ventana.focus();
+        setTimeout(() => { ventana.print(); ventana.close(); }, 300);
+    }
+
+    // --- REPORTES ---
+    function calcularReportes() {
+        let hoy = new Date();
+        let diaHoy = hoy.toDateString();
+        let mesHoy = hoy.getMonth();
+        let anioHoy = hoy.getFullYear();
+
+        let totalHoy = 0, ticketsHoy = 0;
+        let totalMes = 0, ticketsMes = 0;
+        let totalAnio = 0, ticketsAnio = 0;
+
+        ventas.forEach(v => {
+            let fecha = new Date(v.fecha);
+            
+            if (fecha.toDateString() === diaHoy) { totalHoy += v.total; ticketsHoy++; }
+            if (fecha.getMonth() === mesHoy && fecha.getFullYear() === anioHoy) { totalMes += v.total; ticketsMes++; }
+            if (fecha.getFullYear() === anioHoy) { totalAnio += v.total; ticketsAnio++; }
+        });
+
+        document.getElementById('totalHoy').innerText = totalHoy.toFixed(2);
+        document.getElementById('ticketsHoy').innerText = ticketsHoy;
+        document.getElementById('totalMes').innerText = totalMes.toFixed(2);
+        document.getElementById('ticketsMes').innerText = ticketsMes;
+        document.getElementById('totalAnio').innerText = totalAnio.toFixed(2);
+        document.getElementById('ticketsAnio').innerText = ticketsAnio;
+    }
+
+    // --- INICIALIZACIÓN ---
+    renderServiciosVenta();
+    renderServiciosAdmin();
+    renderCarrito();
+</script>
+
+</body>
+</html>
